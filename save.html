@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的粉紅365天存錢挑戰</title>
+    <style>
+        :root {
+            --main-pink: #ffafbd;
+            --dark-pink: #ff85a1;
+            --bg-color: #fff0f3;
+            --text-color: #5d5d5d;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 { color: var(--dark-pink); margin-bottom: 10px; }
+
+        .stats-container {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(255, 175, 189, 0.3);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            background: #eee;
+            border-radius: 10px;
+            height: 20px;
+            width: 100%;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            background: linear-gradient(90deg, var(--main-pink), var(--dark-pink));
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+            gap: 8px;
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .day-cell {
+            aspect-ratio: 1;
+            background-color: #fff;
+            border: 2px solid var(--main-pink);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .day-cell:hover { transform: scale(1.1); background-color: var(--bg-color); }
+
+        .day-cell.completed {
+            background-color: var(--dark-pink);
+            border-color: var(--dark-pink);
+            color: white;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .info { font-size: 0.9em; color: #888; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <h1>💖 365挑戰存錢筒 💖</h1>
+
+    <div class="stats-container">
+        <div>目前累計金額：<span id="total-amount" style="font-size: 24px; font-weight: bold; color: var(--dark-pink);">0</span> 元</div>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+        <div style="display: flex; justify-content: space-between; font-size: 14px;">
+            <span>已完成：<span id="completed-days">0</span>/365 天</span>
+            <span>達成率：<span id="percent">0</span>%</span>
+        </div>
+        <p class="info">※ 點擊格子即可標記完成，系統會自動儲存您的進度。</p>
+    </div>
+
+    <div class="grid" id="money-grid"></div>
+
+    <script>
+        const grid = document.getElementById('money-grid');
+        const totalAmountDisplay = document.getElementById('total-amount');
+        const completedDaysDisplay = document.getElementById('completed-days');
+        const percentDisplay = document.getElementById('percent');
+        const progressFill = document.getElementById('progress-fill');
+
+        let completedData = JSON.parse(localStorage.getItem('mySaveChallenge')) || [];
+
+        function updateStats() {
+            let total = 0;
+            completedData.forEach(day => total += day);
+
+            totalAmountDisplay.innerText = total.toLocaleString();
+            completedDaysDisplay.innerText = completedData.length;
+
+            const percentage = ((completedData.length / 365) * 100).toFixed(1);
+            percentDisplay.innerText = percentage;
+            progressFill.style.width = percentage + '%';
+
+            localStorage.setItem('mySaveChallenge', JSON.stringify(completedData));
+        }
+
+        for (let i = 1; i <= 365; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'day-cell';
+            if (completedData.includes(i)) cell.classList.add('completed');
+            cell.innerText = i;
+
+            cell.onclick = function() {
+                if (cell.classList.contains('completed')) {
+                    cell.classList.remove('completed');
+                    completedData = completedData.filter(item => item !== i);
+                } else {
+                    cell.classList.add('completed');
+                    completedData.push(i);
+                }
+                updateStats();
+            };
+            grid.appendChild(cell);
+        }
+
+        updateStats();
+    </script>
+</body>
+</html>
